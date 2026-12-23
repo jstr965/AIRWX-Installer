@@ -1,22 +1,29 @@
 # AIRWX for Windows
 
-Puts a receive-only airband and weather radio firmware on a Baofeng UV-5R Mini, and edits its channels and zones.
+Puts a receive-only airband and weather radio firmware on a Baofeng UV-5R Mini, and edits its channels, zones and settings.
 
 ## Download
 
-**[Download AIRWX-Setup-1.1.0.exe](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.1.0.exe)**
+**[Download AIRWX-Setup-1.2.0.exe](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.2.0.exe)**
 
-If the browser blocks it: [the same installer as a zip](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.1.0.zip).
+If the browser blocks it: [the same installer as a zip](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.2.0.zip).
 
 You must be signed in to GitHub, because this repository is private.
 
 It needs 64-bit Windows 10 or 11. It is not signed, so Windows warns about it: "More info", then "Run anyway".
 
-SHA-256 of the exe: `1fa3eb8327d7d046666ae34a6a8c5ed9c0ff6035f310ddca1ea804bebbe68bb4`
+SHA-256 of the exe: `7494975c6a3db84b87ae2c156626b740b53429c39cd316692d18be6e609c3d4d`
+
+The version before: [1.1.0](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.1.0.zip).
+
+## New in 1.2.0
+
+A **Settings** tab. Most settings work with the firmware of 1.1.0. Volume, AM fix, brightness, battery, sleep and the button map
+are grey until the firmware of 1.2.0 is on the radio. You do not have to update it.
 
 ## Read this first
 
-**Nobody has tried this firmware on a real radio yet.** Flashing can leave a radio that does not start, and the only way back may be to
+The firmware of 1.1.0 is reported to work on one radio (V1.0, V0.26). **The firmware of 1.2.0 was tested on a computer only.** Flashing can leave a radio that does not start, and the only way back may be to
 open its case. Use a radio you can afford to lose.
 
 ## Put the firmware on the radio
