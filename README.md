@@ -4,8 +4,9 @@ Puts a receive-only airband and weather radio firmware on a Baofeng UV-5R Mini, 
 
 ## Download
 
-**[Open the download page](https://github.com/jstr965/AIRWX-Installer/releases/latest)**, then under **Assets** click `AIRWX-Setup-1.1.0.exe`.
-If the browser blocks it, take `AIRWX-Setup-1.1.0.zip`: the same file, zipped.
+**[Download AIRWX-Setup-1.1.0.exe](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.1.0.exe)**
+
+If the browser blocks it: [the same installer as a zip](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.1.0.zip).
 
 You must be signed in to GitHub, because this repository is private.
 
