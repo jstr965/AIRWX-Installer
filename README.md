@@ -1,20 +1,25 @@
 # AIRWX for Windows
 
-Puts a receive-only airband and weather radio firmware on a Baofeng UV-5R Mini, and edits its channels, zones and settings.
+Puts a receive-only airband and weather radio firmware on a Baofeng UV-5R Mini, and edits its channels, zones, settings and boot screen.
 
 ## Download
 
-**[Download AIRWX-Setup-1.2.0.exe](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.2.0.exe)**
+**[Download AIRWX-Setup-1.3.0.exe](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.3.0.exe)**
 
-If the browser blocks it: [the same installer as a zip](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.2.0.zip).
+If the browser blocks it: [the same installer as a zip](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.3.0.zip).
 
 You must be signed in to GitHub, because this repository is private.
 
 It needs 64-bit Windows 10 or 11. It is not signed, so Windows warns about it: "More info", then "Run anyway".
 
-SHA-256 of the exe: `7494975c6a3db84b87ae2c156626b740b53429c39cd316692d18be6e609c3d4d`
+SHA-256 of the exe: `3d01f23afb009da603a75632f277a05216c16300fce8afcccbd219b50a01e414`
 
-The version before: [1.1.0](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.1.0.zip).
+Earlier versions: [1.2.0](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.2.0.zip), [1.1.0](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.1.0.zip).
+
+## New in 1.3.0
+
+A **Boot screen** tab: put a picture of your own in the radio, shown when it is switched on. It works with the firmware of 1.1.0 and
+later. The firmware in this version is the same as in 1.2.0.
 
 ## New in 1.2.0
 
