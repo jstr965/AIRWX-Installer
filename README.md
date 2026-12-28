@@ -4,15 +4,25 @@ Puts a receive-only airband and weather radio firmware on a Baofeng UV-5R Mini, 
 
 ## Download
 
-**[Download AIRWX-Setup-1.3.0.exe](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.3.0.exe)**
+**[Download AIRWX-Setup-1.4.0.exe](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.4.0.exe)**
 
-If the browser blocks it: [the same installer as a zip](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.3.0.zip).
+If the browser blocks it: [the same installer as a zip](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.4.0.zip).
 
 It needs 64-bit Windows 10 or 11. It is not signed, so Windows warns about it: "More info", then "Run anyway".
 
-SHA-256 of the exe: `3d01f23afb009da603a75632f277a05216c16300fce8afcccbd219b50a01e414`
+SHA-256 of the exe: `e32129150e738b3811a39c678471d0bcbb0f515011f178330b2fd72579a2bc97`
 
-Earlier versions: [1.2.0](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.2.0.zip), [1.1.0](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.1.0.zip).
+Earlier versions: [1.3.0](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.3.0.zip), [1.2.0](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.2.0.zip), [1.1.0](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.1.0.zip).
+
+## New in 1.4.0
+
+New firmware. Install it again to get this:
+
+- **Key beeps and the weather alert siren are tones again.** Before, they were only clicks.
+- **FM radio**, 64 to 108 MHz, receive only. Press `#` then `0`, or MENU, SYSTEM, FM RADIO. EXIT closes it.
+  **There is no weather alert while the FM radio is open.**
+
+The fix by K3LH, its source and Python tools: [FM-Beep-Update](FM-Beep-Update/README.txt).
 
 ## New in 1.3.0
 
@@ -26,7 +36,8 @@ are grey until the firmware of 1.2.0 is on the radio. You do not have to update 
 
 ## Read this first
 
-The firmware of 1.1.0 is reported to work on one radio (V1.0, V0.26). **The firmware of 1.2.0 was tested on a computer only.** Flashing can leave a radio that does not start, and the only way back may be to
+The FM radio and the beep fix ran on one radio (NRF, hardware V1.0, stock V0.27) in an earlier build, and the firmware of 1.1.0 on one
+radio (hardware V1.0). **The firmware of 1.4.0 itself was tested on a computer only.** Flashing can leave a radio that does not start, and the only way back may be to
 open its case. Use a radio you can afford to lose.
 
 ## Put the firmware on the radio
@@ -43,4 +54,4 @@ The same page puts Baofeng's firmware back.
 ## Credit
 
 Made from [Open UV-5R Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini) by MegaTheLEGEND and contributors, with MM9PDY's update
-loader. It may be used and shared, not sold: [LICENSE.md](LICENSE.md). The setup also installs the licences of the other parts.
+loader and JieLi's FM and audio libraries. It may be used and shared, not sold: [LICENSE.md](LICENSE.md). The setup also installs the licences of the other parts.
