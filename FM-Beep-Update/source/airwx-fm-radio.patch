@@ -1,0 +1,270 @@
+diff --git a/features.mk b/features.mk
+index 5c0bcca..2fd5d4b 100644
+--- a/features.mk
++++ b/features.mk
+@@ -13,7 +13,8 @@ override ENABLE_REGIONS := 0
+ override REGION := 0
+ override ENABLE_APP_WEATHER := 0
+ override ENABLE_APP_HEARD := 0
+-override ENABLE_APP_FM := 0
++# FM broadcast receive kept (the MCU's own FM block, not the BK4819): its DAC driver also plays the key beeps and the
++# WX siren, which the BK4819 fallback only clicks. FM transmit and Bluetooth stay off.
+ override ENABLE_APP_FMTX := 0
+ override ENABLE_BT_LE := 0
+ override ENABLE_REMOTE := 0
+diff --git a/src/app/app.c b/src/app/app.c
+index eccfd72..045dcad 100644
+--- a/src/app/app.c
++++ b/src/app/app.c
+@@ -1230,7 +1230,8 @@ static const SetItem_t SET_ITEMS[] = {
+ #define M_TXLOCK   (M_NORMAL + 1)
+ #define M_PCINST   (M_NORMAL + 2)        /* PC INSTALL (app/updater.h): set by the radio's own keys only */
+ #define M_BATRST   (M_NORMAL + 3)        /* BATT RESET: forget the learned full voltage (a new battery) */
+-#define M_COUNT    (M_NORMAL + 4)
++#define M_FMRADIO  (M_NORMAL + 4)        /* AIR + WX with FM: FM RADIO, PRESS MENU opens it */
++#define M_COUNT    (M_NORMAL + 5)
+ 
+ static bool s_menu_hidden;               /* the hidden items are in the list */
+ 
+@@ -1242,7 +1243,11 @@ static bool s_menu_hidden;               /* the hidden items are in the list */
+ #if AIRWX   /* no transmit, tones, shift, bandwidth, modulation, watch mode or apps; the rows left keep their order */
+ static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_STEP, M_SQL, M_SCANADD, M_CHSAVE, M_CHDEL };
+ static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_ZONE, M_SCAN, M_TSCAN, M_SCANMODE, M_SCANLO, M_SCANHI, SI(34) };
+-static const uint8_t SEC_SYS[] = { SI(36), M_TASKS, M_VOL, SI(1), SI(0), SI(35), SI(15), M_BATT, M_BSAVE, M_SLEEP, SI(30), SI(33), M_SLEEPNOW,
++static const uint8_t SEC_SYS[] = {
++#if APP_FM_ENABLE
++                                   M_FMRADIO,
++#endif
++                                   SI(36), M_TASKS, M_VOL, SI(1), SI(0), SI(35), SI(15), M_BATT, M_BSAVE, M_SLEEP, SI(30), SI(33), M_SLEEPNOW,
+                                    SI(13), SI(28), SI(14), M_BTNMAP,
+ #if KEYTEST_ENABLE
+                                    M_KEYTEST,
+@@ -1365,6 +1370,7 @@ static const char *menu_name(int i)
+ 	case M_KEYTEST: return "KEY TEST";
+ #endif
+ 	case M_SLEEPNOW: return "SLEEP NOW";
++	case M_FMRADIO: return "FM RADIO";
+ 	case M_ABOUT:   return "ABOUT";
+ 	case M_TASKS:   return AIRWX ? "LAST ALERT" : "TASK MANAGER";
+ 	case M_BTNMAP:  return "BUTTON MAP";
+@@ -1751,7 +1757,7 @@ static const char *menu_value(int i, char *b)
+ 		return s_same.text[0] ? SAME_Event(s_same.text, b, &loud) : "NONE";
+ 	}
+ #endif
+-	case M_SLEEPNOW: case M_BTNMAP: return "PRESS MENU";
++	case M_SLEEPNOW: case M_BTNMAP: case M_FMRADIO: return "PRESS MENU";
+ 	case M_NAME:
+ 		return s_menu_edit ? s_name_buf : gRadioName;
+ 	case M_HOME:
+@@ -3049,7 +3055,7 @@ static void zone_next(void)
+ static bool key_fn(KEY_Code_t k, bool held)
+ {
+ #if AIRWX   /* no apps, power, VOX, watch mode, tone scan or reverse here */
+-	if ((k >= KEY_4 && k <= KEY_8) || k == KEY_0 || k == KEY_STAR || (k == KEY_ACT_AB && !held)) {
++	if ((k >= KEY_4 && k <= KEY_8 && (k != KEY_0 || !APP_FM_ENABLE)) || k == KEY_STAR || (k == KEY_ACT_AB && !held)) {   /* KEY_0 (16) is inside 4..8 (13..18) */
+ 		RADIO_Beep(400, 120);
+ 		return true;
+ 	}
+@@ -3766,7 +3772,7 @@ static void app_open(const AppDef_t *a)
+ 	ModRow_t r;
+ 
+ #if AIRWX   /* an app can tune anywhere: only the system's own two run, whatever is in the radio's flash */
+-	if (a && a != &APP_UPDATE && MODULES_Id(a) != MOD_SYSINFO) {
++	if (a && a != &APP_UPDATE && MODULES_Id(a) != MOD_SYSINFO && !(APP_FM_ENABLE && a == MODULES_Find(MOD_FMRADIO))) {
+ 		note("NO APPS IN AIR+WX", COLOR_WARN);
+ 		return;
+ 	}
+@@ -3979,6 +3985,12 @@ static void menu_enter(void)
+ 	case M_ABOUT:
+ 		go(SCREEN_ABOUT);
+ 		return;
++	case M_FMRADIO:
++		if (MODULES_Find(MOD_FMRADIO))
++			app_open(MODULES_Find(MOD_FMRADIO));
++		else
++			RADIO_Beep(400, 120);
++		return;
+ 	case M_TASKS:
+ #if AIRWX
+ 		wx_page_open();
+@@ -4601,6 +4613,9 @@ static const char HELP_MAIN[] =
+ 	"2  A/B\n"
+ 	"3  VFO/MR\n"
+ 	"9  MONITOR\n"
++#if APP_FM_ENABLE
++	"0  FM RADIO\n"
++#endif
+ 	"AFTER F (#):\n"
+ 	"UP/DN  SQUELCH\n"
+ 	"V/M  CH TO VFO\n"
+@@ -5241,6 +5256,7 @@ void APP_Init(void)
+ 	SERIALGUARD_Reset();        /* no cable session at power-on (app/serialguard.c) */
+ #if APP_FM_ENABLE
+ 	gRadioToneHook = FMRX_Tone2; /* sent tones heard locally on the DAC too (issue 96: the BK4819's monitor gave a pop) */
++	gLcdPump = FMRX_BeepFeed;      /* a long redraw (the menu) keeps the beep fed */
+ 	gRadioBeepHook = FMRX_Beep;  /* key beeps on the MCU's DAC, as stock; not the BK4819 (it blipped on the air) */
+ #endif
+ 	BK4819_Init();
+@@ -7235,7 +7251,7 @@ static const Extra_t EXTRA[] = {
+ static bool is_setting(int id)           /* a menu row that is a value to change, now */
+ {
+ 	switch (id) {
+-	case M_SCAN: case M_TSCAN: case M_CHSAVE: case M_CHDEL: case M_SLEEPNOW: case M_TASKS: case M_BTNMAP: case M_ABOUT:
++	case M_SCAN: case M_TSCAN: case M_CHSAVE: case M_CHDEL: case M_SLEEPNOW: case M_TASKS: case M_BTNMAP: case M_ABOUT: case M_FMRADIO:
+ #if KEYTEST_ENABLE
+ 	case M_KEYTEST:
+ #endif
+diff --git a/src/driver/st7735s.c b/src/driver/st7735s.c
+index 9966ef8..d1eac08 100644
+--- a/src/driver/st7735s.c
++++ b/src/driver/st7735s.c
+@@ -178,8 +178,14 @@ bool ST7735S_HardwareSpi(void)
+ 	return SPI1_Ok();
+ }
+ 
++/* Called while the screen is drawn: a full redraw (the menu) outlasts the key beep's 21 ms DAC ring, and the beep
++ * ran dry into a click (AIR + WX, 2026-12-23). The beep code tops its samples up here. */
++void (*gLcdPump)(void);
++
+ void ST7735S_SetWindow(uint8_t x, uint8_t y, uint8_t w, uint8_t h)
+ {
++	if (gLcdPump)
++		gLcdPump();
+ 	static uint8_t caset[4], raset[4];       /* static: DMA reads them after we return */
+ 
+ #if MON_ENABLE
+@@ -208,8 +214,11 @@ void ST7735S_PushPixel(uint16_t color)
+ #endif
+ 	b[s_n++] = (uint8_t)(color >> 8);
+ 	b[s_n++] = (uint8_t)color;
+-	if (s_n >= BUF_LEN)
++	if (s_n >= BUF_LEN) {
+ 		flush();
++		if (gLcdPump)
++			gLcdPump();
++	}
+ }
+ 
+ void ST7735S_End(void)
+@@ -240,6 +249,8 @@ void ST7735S_FillRect(uint8_t x, uint8_t y, uint8_t w, uint8_t h, uint16_t color
+ 		uint32_t m = n < BUF_LEN ? n : BUF_LEN;
+ 		send(b, m);
+ 		n -= m;
++		if (gLcdPump)
++			gLcdPump();
+ 	}
+ 	SPI1_Wait();
+ 	GPIO_SetBit(PIN_LCD_CS);
+diff --git a/src/driver/st7735s.h b/src/driver/st7735s.h
+index 2efb483..d0ae0d6 100644
+--- a/src/driver/st7735s.h
++++ b/src/driver/st7735s.h
+@@ -18,6 +18,7 @@ void ST7735S_KeepDark(bool on);
+ void ST7735S_Sleep(bool on);       /* panel off and asleep / awake again (blocks 120 ms) */
+ void ST7735S_FillRect(uint8_t x, uint8_t y, uint8_t w, uint8_t h, uint16_t color);
+ void ST7735S_SetWindow(uint8_t x, uint8_t y, uint8_t w, uint8_t h);
++extern void (*gLcdPump)(void);   /* called while drawing (the key beep's samples) */
+ void ST7735S_PushPixel(uint16_t color);
+ void ST7735S_End(void);            /* after the pixels of a window: send what is left, CS high */
+ bool ST7735S_HardwareSpi(void);    /* SPI1 with DMA is in use (else bit-banged) */
+diff --git a/src/platform/jl_sdk/fmrx.c b/src/platform/jl_sdk/fmrx.c
+index 77fafa7..704baa5 100644
+--- a/src/platform/jl_sdk/fmrx.c
++++ b/src/platform/jl_sdk/fmrx.c
+@@ -1241,6 +1241,8 @@ static const int16_t BEEP_SIN[32] = {
+ static uint32_t s_bph, s_bstep, s_bleft;    /* phase, phase step a sample (2^32 = one cycle), samples of tone left */
+ static uint32_t s_bph2, s_bstep2;           /* a second tone mixed in (a DTMF pair heard locally); step 0 = none */
+ static uint16_t s_bms;                      /* ms the amp stays on */
++static uint32_t s_blead;                    /* samples of silence first, while a cold speaker amp wakes */
++#define BEEP_LEAD_MS 40u                    /* a 40 ms key beep was all lost in the amp's start: only a click (V1.0) */
+ 
+ static void beep_fill(void)
+ {
+@@ -1248,7 +1250,10 @@ static void beep_fill(void)
+ 
+ 	while ((DAC_SWN & 0xFFFFu) >= 32u) {
+ 		for (unsigned i = 0; i < 32u; i++) {
+-			if (s_bleft) {
++			if (s_blead) {
++				b[i] = 0;
++				s_blead--;
++			} else if (s_bleft) {
+ 				b[i] = s_bstep2 ? (int16_t)((BEEP_SIN[s_bph >> 27] + BEEP_SIN[s_bph2 >> 27]) / 2) : BEEP_SIN[s_bph >> 27];
+ 				s_bph += s_bstep;
+ 				s_bph2 += s_bstep2;
+@@ -1267,7 +1272,7 @@ bool FMRX_BeepPrepare(void)
+ 	if (!FMRX_Open(0, FMRX_DAC))
+ 		return false;
+ 	s_beep = true;
+-	s_bleft = 0;
++	s_bleft = s_blead = 0;
+ 	s_bms = 0;
+ 	IO_Amp(AUDIO_FM, false);             /* the amp only while a beep plays */
+ 	beep_fill();
+@@ -1302,11 +1307,13 @@ static bool beep_start(uint16_t hz, uint16_t hz2, uint16_t ms)
+ 		return false;                    /* the FM radio has the DAC */
+ 	if (!FMRX_BeepPrepare())
+ 		return false;
++	uint16_t lead = s_bms ? 0u : BEEP_LEAD_MS;   /* the amp off since the last beep: let it wake first */
+ 	s_bph = s_bph2 = 0;
+ 	s_bstep = beep_step(hz);
+ 	s_bstep2 = beep_step(hz2);
++	s_blead = (uint32_t)lead * (DAC_RATE / 1000u);
+ 	s_bleft = (uint32_t)ms * (DAC_RATE / 1000u);
+-	s_bms = (uint16_t)(ms + BEEP_TAIL_MS);
++	s_bms = (uint16_t)(ms + lead + BEEP_TAIL_MS);
+ 	IO_Amp(AUDIO_BEEP, true);
+ 	beep_fill();
+ 	return true;
+@@ -1319,7 +1326,7 @@ bool FMRX_Beep(uint16_t hz, uint16_t ms) { return beep_start(hz, 0, ms); }
+ bool FMRX_Tone2(uint16_t hz1, uint16_t hz2, uint16_t ms)
+ {
+ 	if (!ms) {
+-		s_bleft = 0;
++		s_bleft = s_blead = 0;
+ 		s_bstep2 = 0;
+ 		if (s_bms > BEEP_TAIL_MS)
+ 			s_bms = BEEP_TAIL_MS;
+@@ -1345,6 +1352,7 @@ void FMRX_BeepTick(uint16_t dt_ms)
+ 
+ void FMRX_BeepCancel(void)
+ {
++	s_blead = 0;
+ 	s_bleft = 0;
+ 	s_bstep2 = 0;
+ 	s_bms = 0;
+@@ -1353,6 +1361,13 @@ void FMRX_BeepCancel(void)
+ 
+ bool FMRX_Beeping(void) { return s_beep && s_bms; }
+ 
++/* The beep's samples topped up while the screen draws (st7735s.c gLcdPump): nothing to do unless a beep plays. */
++void FMRX_BeepFeed(void)
++{
++	if (s_beep && s_open && s_bms && !s_pcm_on)
++		beep_fill();
++}
++
+ 
+ __attribute__((section(".ramfunc.fm"))) void FMRX_PcmPump(void)
+ {
+@@ -1379,7 +1394,7 @@ bool FMRX_PcmStart(void)
+ 		return false;
+ 	s_pin = s_pout = 0;
+ 	s_pprev = 0;
+-	s_bleft = 0;
++	s_bleft = s_blead = 0;
+ 	s_pcm_on = true;
+ 	gWireAfter = FMRX_PcmPump;           /* fed from the wire's interrupt too, while that runs */
+ 	IO_Amp(AUDIO_PCM, true);
+diff --git a/src/platform/jl_sdk/fmrx.h b/src/platform/jl_sdk/fmrx.h
+index efeaa9c..8f8c73e 100644
+--- a/src/platform/jl_sdk/fmrx.h
++++ b/src/platform/jl_sdk/fmrx.h
+@@ -114,6 +114,7 @@ bool     FMRX_Tone2(uint16_t hz1, uint16_t hz2, uint16_t ms);   /* a sent tone h
+ void     FMRX_BeepTick(uint16_t dt_ms);
+ void     FMRX_BeepCancel(void);    /* the beep off now, the DAC stays open for the next one */
+ bool     FMRX_Beeping(void);
++void     FMRX_BeepFeed(void);
+ /* An app's own sound, 8 000 samples a second (decoded digital voice): FMRX_PcmStart opens the DAC as for the beeps and turns the
+  * amp on; FMRX_PcmPut queues samples (returns how many fitted: 512 at most are queued, 64 ms; keep the rest and put it in as FMRX_PcmQueued falls); FMRX_PcmStop ends it. The DAC is
+  * fed from the main loop and, while the wire runs (driver/wire.h), from its interrupt, so the sound goes on while an app works.

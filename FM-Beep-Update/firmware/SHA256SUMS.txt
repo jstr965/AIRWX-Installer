@@ -1,0 +1,1 @@
+80463fc24aa85545d89e9782f5462b0743c33c1acfe253b6d47ad519d4f094da  firmware/airwx-fm-beep2-NRF-V0.27.bin
