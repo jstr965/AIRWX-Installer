@@ -12,8 +12,6 @@ It needs 64-bit Windows 10 or 11. It is not signed, so Windows warns about it: "
 
 SHA-256 of the exe: `e32129150e738b3811a39c678471d0bcbb0f515011f178330b2fd72579a2bc97`
 
-Earlier versions: [1.3.0](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.3.0.zip), [1.2.0](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.2.0.zip), [1.1.0](https://github.com/jstr965/AIRWX-Installer/raw/main/AIRWX-Setup-1.1.0.zip).
-
 ## New in 1.4.0
 
 New firmware. Install it again to get this:
