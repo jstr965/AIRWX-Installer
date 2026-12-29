@@ -34,8 +34,8 @@ are grey until the firmware of 1.2.0 is on the radio. You do not have to update 
 
 ## Read this first
 
-The FM radio and the beep fix ran on one radio (NRF, hardware V1.0, stock V0.27) in an earlier build, and the firmware of 1.1.0 on one
-radio (hardware V1.0). **The firmware of 1.4.0 itself was tested on a computer only.** Flashing can leave a radio that does not start, and the only way back may be to
+**The firmware of 1.4.0 was tested on a computer and runs on one radio** (NRF, hardware V1.0, stock V0.27), with the FM radio
+and the beep fix working. The firmware of 1.1.0 also ran on one radio (hardware V1.0). It has not been tried on other radios. Flashing can leave a radio that does not start, and the only way back may be to
 open its case. Use a radio you can afford to lose.
 
 ## Put the firmware on the radio
